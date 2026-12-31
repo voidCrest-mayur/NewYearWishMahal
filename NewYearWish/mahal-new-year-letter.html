@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#183c3d">
+<title>Our Little 2027 Keepsake</title>
+<style>
+  :root { --ink:#3b2930; --paper:#fff6ee; --coral:#f28d87; --mint:#a8dfca; --lemon:#f6d77b; --night:#183c3d; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    margin:0; min-height:100vh; color:#fff8f1;
+    font-family: Georgia, "Times New Roman", serif;
+    background:radial-gradient(ellipse at 15% 8%,#356b65 0%,transparent 42%),radial-gradient(ellipse at 90% 80%,#8d4c58 0%,transparent 38%),var(--night);
+    overflow-x:hidden;
+  }
+  .stars, .stars:before, .stars:after {
+    position:fixed; inset:0; pointer-events:none; content:"";
+    background-image:radial-gradient(2px 2px at 12% 18%,var(--lemon) 98%,transparent),
+      radial-gradient(2px 2px at 74% 12%,#fff8f1 98%,transparent),
+      radial-gradient(3px 3px at 88% 42%,var(--coral) 98%,transparent),
+      radial-gradient(2px 2px at 31% 67%,var(--mint) 98%,transparent),
+      radial-gradient(2px 2px at 56% 83%,var(--lemon) 98%,transparent);
+    opacity:.45; animation:twinkle 5s ease-in-out infinite alternate;
+  }
+  .stars:before { transform:translate(35px,20px); opacity:.45; }
+  .stars:after { transform:translate(-25px,45px); opacity:.35; }
+  @keyframes twinkle { from{opacity:.25} to{opacity:.7} }
+  .screen {
+    min-height:100svh; display:flex; align-items:center; justify-content:center;
+    padding:24px 18px; position:relative; z-index:1;
+    transition:opacity .22s ease, transform .22s ease;
+  }
+  .screen[hidden] { display:none; }
+  .screen.is-leaving { opacity:0; transform:translateY(-8px); pointer-events:none; }
+  .screen.is-entering { animation:rise .45s ease both; }
+  .intro { text-align:center; max-width:650px; animation:rise 1.2s ease both; }
+  .eyebrow { color:var(--lemon); letter-spacing:.16em; text-transform:uppercase; font:700 11px "Trebuchet MS",sans-serif; }
+  h1 { font-weight:normal; font-size:2.85rem; line-height:1.05; margin:22px 0 16px; }
+  .intro p { color:#e2f0e8; font-size:1.05rem; line-height:1.65; }
+  .heart { color:var(--coral); font-size:2.2rem; display:block; margin:20px 0; animation:pulse 1.8s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.13)} }
+  @keyframes rise { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+  button {
+    min-height:48px; padding:13px 22px; border:1px solid rgba(255,255,255,.5);
+    border-radius:999px; color:#fff8f1; background:rgba(242,141,135,.19);
+    font:600 15px "Trebuchet MS",sans-serif; cursor:pointer; touch-action:manipulation;
+    transition:background .2s, transform .2s;
+  }
+  button:hover { background:rgba(242,141,135,.32); transform:translateY(-2px); }
+  button:focus-visible { outline:3px solid var(--lemon); outline-offset:3px; }
+  #openButton { margin-top:8px; background:var(--coral); color:#2d3030; border-color:var(--coral); }
+  #letterSection { display:none; padding:20px 12px 40px; position:relative; z-index:1; }
+  #letterSection.is-open { display:block; animation:rise .55s ease both; }
+  #letterSection.is-closing { display:block; animation:leave .22s ease both; }
+  @keyframes leave { to{opacity:0;transform:translateY(12px)} }
+  .letter-tools { display:flex; gap:10px; width:min(100%,760px); margin:0 auto 14px; }
+  .letter-tools button { flex:1; padding:12px 10px; font-size:14px; }
+  #closeButton { background:rgba(168,223,202,.16); }
+  #musicButton { flex:0 0 48px; width:48px; padding:0; display:grid; place-items:center; background:rgba(246,215,123,.16); font-size:1.35rem; }
+  button:disabled { cursor:wait; }
+  .paper {
+    width:min(100%,760px); margin:auto; padding:30px 22px;
+    color:var(--ink); background:
+      radial-gradient(circle at 15% 10%,rgba(255,255,255,.8),transparent 30%),
+      linear-gradient(135deg,#fff8f2,#f8e4de);
+    box-shadow:0 20px 55px rgba(0,0,0,.28); border:1px solid #f3c6b7; border-radius:14px;
+    position:relative;
+  }
+  .paper:before { content:""; position:absolute; inset:8px; border:1px solid rgba(180,111,100,.2); border-radius:9px; pointer-events:none; }
+  .paper h2 { text-align:center; font-weight:normal; font-size:2rem; line-height:1.15; margin:8px 0 18px; }
+  .to { text-align:center; font-style:italic; color:#965663; margin:0 0 30px; font-size:1.05rem; }
+  .letter-copy { font-size:1rem; line-height:1.8; overflow-wrap:anywhere; }
+  .letter-copy p { margin:0 0 1.35em; }
+  .letter-copy .standout { text-align:center; font-style:italic; color:#914b58; margin:2em 0; font-size:1.08em; }
+  .closing { text-align:center; margin-top:30px; line-height:1.8; }
+  .closing strong { display:block; font-size:1.15rem; color:#914b58; margin-top:10px; }
+  .footer { text-align:center; color:#9b6654; margin-top:26px; font-size:.8rem; letter-spacing:.08em; }
+  .fade { animation:rise .9s ease both; }
+  @media (min-width:600px) {
+    .screen { padding:32px 24px; }
+    h1 { font-size:4.5rem; }
+    #letterSection { padding:36px 20px 64px; }
+    .paper { padding:56px; }
+    .paper h2 { font-size:3rem; }
+    .to { margin-bottom:38px; font-size:1.12rem; }
+    .letter-copy { font-size:1.08rem; line-height:1.9; }
+    .closing { margin-top:38px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *, *:before, *:after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+<main>
+  <section class="screen" id="welcome">
+    <div class="intro">
+      <div class="eyebrow">A little 2027 surprise</div>
+      <h1>Hello, 2027!<br>My favorite person...</h1>
+      <p>A fresh new year, a little love, and a letter made just for you.</p>
+      <span class="heart">♡</span>
+      <button id="openButton" type="button">Open your letter ♡</button>
+    </div>
+  </section>
+
+  <section id="letterSection" aria-label="Your New Year letter" aria-hidden="true">
+    <div class="letter-tools">
+      <button id="closeButton" type="button">← Close letter</button>
+      <button id="musicButton" type="button" aria-label="Play instrumental New Year piano music" title="Play instrumental New Year piano music" aria-pressed="false"><span aria-hidden="true">♫</span></button>
+    </div>
+    <audio id="letterSong" src="happy-new-year-piano.mp3" preload="none" loop></audio>
+    <article class="paper fade">
+      <div class="eyebrow" style="text-align:center;color:#9b7650">A letter for my forever</div>
+      <h2>A Year of Us,<br>A Lifetimeto Go... ❤️</h2>
+      <div class="to">To My Mahal, My Asawa Ko ❤️</div>
+      <div class="letter-copy">
+        <p>2026 began with us taking the first steps of our journey together. Everything felt like sunshine, warm, beautiful, and full of hope. But soon, life tested us with unexpected storms. Yet, we held on to each other, faced every obstacle together, and built something stronger through it all: a rainbow of trust.</p>
+        <p>We embraced every moment, whether it brought happiness or sadness, laughter or tears, togetherness or distance. Little by little, those moments became memories, and those memories became a part of us.</p>
+        <p>One of the things that touched me most was how you expressed your love through your art. You poured a piece of your heart into your creations, but what you gave me was something even more precious. You made me feel valued and cherished, and helped me see a worth in myself that I sometimes struggled to recognise.</p>
+        <p>As our journey unfolded, you accepted me as your life partner and gave me your hand with the promise of forever. You made me realise that beyond my parents, there could be someone else who feels genuinely happy and grateful that I was born, someone who finds happiness simply in my existence. I don't think I'll ever be able to fully explain how much that means to me.</p>
+        <p>As days turned into weeks and weeks into months, we built our little world despite the miles between us. We learned about each other, understood our differences, and grew closer with every passing day. Distance kept us apart physically, but it never stopped us from being part of each other's lives.</p>
+        <p>Of course, there were tears, fears, and moments of uncertainty. But even on the difficult days, your love gave me a sense of warmth and comfort. You gave me your time, trust, love, and so much of yourself. Sometimes, I wonder if you might ever regret giving so much to me. I cannot promise that life will always be easy, but I can promise that I will never make you feel neglected or uncertain about your place in my life. I will never hold back when it comes to giving you the love and care you deserve.</p>
+        <p>Now, the year has come to an end, but our journey is far from over. We're carrying with us everything this year taught us, every memory we created, and every reason we found to keep choosing each other.</p>
+        <p>As we step into a new year, I look forward to making more memories, chasing new dreams, sharing endless laughter, and growing together. Whatever life brings our way, I want us to keep facing it hand in hand, celebrating the beautiful days and standing together through the difficult ones.</p>
+        <p class="standout">A year has ended, but our story hasn't. Another chapter has begun, and I want every chapter that follows to have you in it.</p>
+        <p class="standout">Yesterday, today, tomorrow, and for every lifetime after...</p>
+        <p class="standout"><strong>It's always going to be you.</strong></p>
+      </div>
+      <div class="closing">
+        <strong>Happy New Year, Mahal Asawa Ko! ❤️</strong>
+        Here's to another year of us, and to a lifetime of love, trust, and memories yet to be made.
+        <strong>To us, and to forever. ♾️❤️</strong>
+      </div>
+    </article>
+  </section>
+</main>
+<script>
+  const button = document.getElementById('openButton');
+  const welcome = document.getElementById('welcome');
+  const letter = document.getElementById('letterSection');
+  const closeButton = document.getElementById('closeButton');
+  const musicButton = document.getElementById('musicButton');
+  const song = document.getElementById('letterSong');
+  let isTransitioning = false;
+  let shouldPlay = false;
+  let playRequest = 0;
+
+  async function startSong() {
+    const request = ++playRequest;
+    try {
+      await song.play();
+      if (request !== playRequest) return;
+      if (!shouldPlay) {
+        song.pause();
+        return;
+      }
+      musicButton.setAttribute('aria-pressed', 'true');
+      musicButton.setAttribute('aria-label', 'Pause instrumental New Year piano music');
+      musicButton.title = 'Pause instrumental New Year piano music';
+    } catch {
+      if (request === playRequest) musicButton.setAttribute('aria-pressed', 'false');
+    }
+  }
+
+  function stopSong() {
+    shouldPlay = false;
+    playRequest += 1;
+    song.pause();
+    if (song.readyState > 0) song.currentTime = 0;
+    musicButton.setAttribute('aria-pressed', 'false');
+    musicButton.setAttribute('aria-label', 'Play instrumental New Year piano music');
+    musicButton.title = 'Play instrumental New Year piano music';
+  }
+
+  button.addEventListener('click', () => {
+    if (isTransitioning) return;
+    isTransitioning = true;
+    button.disabled = true;
+    welcome.classList.add('is-leaving');
+    shouldPlay = true;
+    startSong();
+    window.setTimeout(() => {
+      welcome.hidden = true;
+      welcome.classList.remove('is-leaving');
+      letter.classList.add('is-open');
+      letter.setAttribute('aria-hidden', 'false');
+      window.scrollTo({top:0, behavior:'smooth'});
+      closeButton.focus({preventScroll:true});
+      button.disabled = false;
+      isTransitioning = false;
+    }, 220);
+  });
+
+  closeButton.addEventListener('click', () => {
+    if (isTransitioning) return;
+    isTransitioning = true;
+    closeButton.disabled = true;
+    stopSong();
+    letter.setAttribute('aria-hidden', 'true');
+    letter.classList.add('is-closing');
+    window.setTimeout(() => {
+      letter.classList.remove('is-open', 'is-closing');
+      welcome.hidden = false;
+      welcome.classList.add('is-entering');
+      window.scrollTo({top:0, behavior:'smooth'});
+      button.focus({preventScroll:true});
+      closeButton.disabled = false;
+      isTransitioning = false;
+      window.setTimeout(() => welcome.classList.remove('is-entering'), 460);
+    }, 220);
+  });
+
+  musicButton.addEventListener('click', async () => {
+    if (musicButton.getAttribute('aria-pressed') === 'true') {
+      stopSong();
+      return;
+    }
+    shouldPlay = true;
+    startSong();
+  });
+</script>
+</body>
+</html>
